@@ -1,23 +1,23 @@
 # 📧 AI Smart Email Assistant
 
-Beginner-friendly project. Gmail emails ni AI (Gemini) tho analyze chesi, category cheppi, Telugu / English reply draft ready chestundi. **Meeru approve cheste tappa email eppudu send avvadu.**
+A beginner-friendly project. It analyzes Gmail emails with AI (Gemini), assigns a category, and prepares a reply draft in Telugu or English. **An email is never sent without your approval.**
 
-## Architecture (Project ela work avuthundi)
+## Architecture (How the Project Works)
 
 ```
 Gmail Inbox
    │  (Gmail API + OAuth 2.0, read-only first)
    ▼
-app/gmail_service.py   → new emails teesukuntundi
+app/gmail_service.py   → fetches new emails
    ▼
-app/ai_service.py      → Gemini AI analyze: category + summary + reply draft
-   │                     (API key lekapothe demo rules work avuthayi)
+app/ai_service.py      → Gemini AI analysis: category + summary + reply draft
+   │                     (demo rules work if there is no API key)
    ▼
-app/database.py        → SQLite lo save (data/emails.db)
+app/database.py        → saved in SQLite (data/emails.db)
    ▼
-app/dashboard.py       → Streamlit dashboard: chudandi, edit cheyyandi, approve cheyyandi
+app/dashboard.py       → Streamlit dashboard: view, edit, and approve
    ▼
-Gmail Draft (meeru approve chesina tarvata matrame, ENABLE_DRAFTS=true unte)
+Gmail Draft (only after you approve, when ENABLE_DRAFTS=true)
 ```
 
 Categories: **Important / Normal / Spam / Business / Personal**
@@ -34,26 +34,26 @@ ai-email-assistant/
 │   ├── categorizer.py     # Rule-based category (demo + fallback)
 │   ├── ai_service.py      # Gemini analysis + reply generation
 │   ├── gmail_service.py   # Gmail API OAuth (read-only, drafts optional)
-│   ├── demo_data.py       # Sample emails (keys lekunda run avuthundi)
+│   ├── demo_data.py       # Sample emails (runs without keys)
 │   ├── summary.py         # Daily summary
 │   └── dashboard.py       # Streamlit web dashboard
 ├── tests/
 │   └── test_categorizer.py
-├── data/                  # SQLite database ikkada create avuthundi
+├── data/                  # SQLite database is created here
 ├── main.py                # Terminal demo run
 ├── requirements.txt
-├── .env.example           # Copy chesi .env cheyyandi
+├── .env.example           # Copy this to create .env
 ├── .gitignore
 └── README.md
 ```
 
-## Step 1: Software Install
+## Step 1: Install the Software
 
-1. **Python 3.10+** — https://python.org nundi install cheyyandi. Install chesetappudu "Add Python to PATH" tick cheyyandi.
+1. **Python 3.10+** — install it from https://python.org. During installation, tick "Add Python to PATH".
 2. **VS Code** — https://code.visualstudio.com
 3. **Git** — https://git-scm.com
 
-Check cheyyandi (terminal lo):
+Check in your terminal:
 ```bash
 python --version
 git --version
@@ -74,74 +74,74 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-## Step 3: Demo Mode Run (keys avasaram ledu!) ✅
+## Step 3: Run Demo Mode (no keys needed!) ✅
 
-Munḍu demo chudandi — sample emails tho work avuthundi:
+First, try the demo — it works with sample emails:
 
 ```bash
 python main.py
 streamlit run app/dashboard.py
 ```
 
-Browser lo dashboard open avuthundi (http://localhost:8501).
+The dashboard opens in your browser (http://localhost:8501).
 
 ## Step 4: Gemini API Key (free)
 
-1. https://aistudio.google.com/apikey ki vellandi
-2. "Create API key" click cheyyandi (free)
-3. `.env` file lo paste cheyyandi:
+1. Go to https://aistudio.google.com/apikey
+2. Click "Create API key" (free)
+3. Paste it into the `.env` file:
 ```
-GEMINI_API_KEY=mee_key_ikkada
+GEMINI_API_KEY=your_key_here
 ```
-⚠️ Key ni evariki share cheyyoddu, GitHub lo upload cheyyoddu. `.gitignore` lo `.env` already undi.
+⚠️ Never share your key with anyone, and never upload it to GitHub. `.env` is already listed in `.gitignore`.
 
 ## Step 5: Gmail API Setup (OAuth 2.0)
 
-1. https://console.cloud.google.com → new project create cheyyandi
+1. Go to https://console.cloud.google.com and create a new project
 2. "APIs & Services" → "Library" → **Gmail API** → Enable
-3. "OAuth consent screen" → External → mee email add cheyyandi (test user)
+3. "OAuth consent screen" → External → add your email as a test user
 4. "Credentials" → "Create Credentials" → "OAuth client ID" → **Desktop app**
-5. JSON download chesi project folder lo `credentials.json` ani save cheyyandi
-   (ee file kuda `.gitignore` lo undi — GitHub ki velladu)
-6. `.env` lo:
+5. Download the JSON file and save it in the project folder as `credentials.json`
+   (this file is also in `.gitignore` — it will not go to GitHub)
+6. In `.env`:
 ```
 DEMO_MODE=false
 ```
 
-First run lo browser open ayyi Google login aduguthundi. Permission **read-only** matrame (`gmail.readonly`) — app mee emails chadavagalaru, send cheyyaleru.
+On the first run, a browser opens and asks you to log in to Google. The permission is **read-only** only (`gmail.readonly`) — the app can read your emails, but it cannot send them.
 
-## Step 6: Drafts Enable (testing tarvata matrame)
+## Step 6: Enable Drafts (only after testing)
 
-Demo + read-only bagaa work ayyaka matrame:
+Only after the demo and read-only mode work well:
 ```
 ENABLE_DRAFTS=true
 ```
-Appudu dashboard lo "Approve → Save Gmail Draft" button work avuthundi. Draft Gmail lo save avuthundi; **send cheyyali ante meeru Gmail lo open chesi send cheyyali.** App auto-send cheyyadu.
+Then the "Approve → Save Gmail Draft" button in the dashboard works. The draft is saved in Gmail; **to send it, you open it in Gmail and send it yourself.** The app never sends automatically.
 
 ## Safety Rules 🔒
 
-- Passwords / API keys code lo rayoddu — `.env` matrame
-- `.env`, `credentials.json`, `token.json` GitHub ki upload cheyyoddu
-- Reply send cheyyadaniki mee approval compulsory
-- Spam emails ki reply generate cheyyamu
+- Never write passwords or API keys in code — use `.env` only
+- Never upload `.env`, `credentials.json`, or `token.json` to GitHub
+- Your approval is compulsory before any reply is sent
+- No replies are generated for spam emails
 
 ## Tests
 
 ```bash
 python -m pytest tests/ -v
-# leda pytest lekunda:
+# or without pytest:
 python -m unittest discover tests
 ```
 
 ## Daily Summary
 
-Dashboard lo "Daily Summary" section lo eeroju emails count, category-wise breakdown kanipistundi.
+The "Daily Summary" section in the dashboard shows today's email count and a category-wise breakdown.
 
-## Errors vasthe?
+## If You See Errors
 
 | Error | Solution |
 |---|---|
-| `ModuleNotFoundError` | `pip install -r requirements.txt` malli run cheyyandi, venv activate chesara check cheyyandi |
-| `credentials.json not found` | Step 5 follow ayyi file project folder lo pettandi, leda `DEMO_MODE=true` pettandi |
-| Gemini error | `.env` lo key correct ga unda, extra spaces levu kada check cheyyandi |
+| `ModuleNotFoundError` | Run `pip install -r requirements.txt` again and check that the venv is activated |
+| `credentials.json not found` | Follow Step 5 and place the file in the project folder, or set `DEMO_MODE=true` |
+| Gemini error | Check that the key in `.env` is correct and has no extra spaces |
 | Port busy | `streamlit run app/dashboard.py --server.port 8502` |
